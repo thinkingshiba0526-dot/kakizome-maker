@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建前と本音の書き初めメーカー</title>
+<meta name="description" content="今年の抱負を、建前と本音の2枚の書き初めにするお遊びツールです。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="建前と本音の書き初めメーカー">
+<meta property="og:description" content="今年の抱負を、建前と本音の2枚の書き初めにするお遊びツールです。">
+<meta property="og:url" content="https://thinkingshiba0526-dot.github.io/kakizome-maker/">
+<meta property="og:image" content="https://thinkingshiba0526-dot.github.io/kakizome-maker/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@400;500&family=Yomogi&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAF6EF,#1F1A16);--card:light-dark(#FFFFFF,#2A231E);--ink:light-dark(#3B2F25,#F1E7DC);--sub:light-dark(#7A6A5C,#B9A898);--line:light-dark(#E7DCCD,#43382F);--brown:light-dark(#A85C1E,#E0914C);--chipon:light-dark(#F0C99F,#7A5332);--chip:light-dark(#F3E9DC,#3A3029);--red:#B3261E;--hint:light-dark(#E5ECF0,#2A3640);--hintink:light-dark(#3E5666,#C9D7E0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 48px}
+h1,h2{font-family:"Yomogi","Zen Maru Gothic",sans-serif;font-weight:400;line-height:1.4;margin:0}
+h1{font-size:clamp(23px,6vw,30px)}
+h2{font-size:21px;margin-bottom:6px}
+p{margin:4px 0 12px}
+small,.sub{color:var(--sub);font-size:14px}
+section{border-top:1px dashed var(--line);margin-top:28px;padding-top:24px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #5E7A8C;outline-offset:2px}
+.hint{background:var(--hint);color:var(--hintink);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:15px}
+#ptext{width:100%;height:220px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;line-height:1.7;resize:vertical}
+.btn{min-height:46px;padding:8px 22px;border-radius:999px;border:1.5px solid var(--brown);background:transparent;color:var(--brown);font-weight:500;cursor:pointer}
+.main{display:block;width:100%;min-height:52px;border:0;background:var(--red);color:#fff;text-align:center;text-decoration:none;line-height:36px;font-size:17px}
+.main[aria-disabled=true]{opacity:.45;pointer-events:none}
+#copied{margin-left:10px}
+.fields{display:grid;gap:12px;margin:12px 0 16px}
+.fields label{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fields b{font-weight:500}
+.fields input{display:block;width:100%;min-height:46px;margin-top:6px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--chipon);border-color:var(--red)}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+.doors a{display:block;background:var(--card);border:1.5px solid var(--brown);border-radius:16px;padding:14px 18px;color:var(--ink);text-decoration:none}
+.doors b{display:block;font-weight:500;font-size:18px;color:var(--brown)}
+#msg{display:none;border:1.5px solid var(--red);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+#out{display:block;width:100%;height:auto;border-radius:8px}
+.credit{margin-top:28px;border-top:1px dashed var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>建前と本音の書き初めメーカー</h1>
+  <p>あなたの今年の抱負、建前と本音で書いてみませんか？</p>
+  <p class="hint">これはお遊びツールです。当たったら笑って、外れたら忘れてください。</p>
+</header>
+
+<section>
+  <h2>どちらで作りますか？</h2>
+  <div class="doors">
+    <a href="#ai"><b>AIに考えてもらう</b><small>質問に答えると、言葉が決まります</small></a>
+    <a href="#make" id="own"><b>自分の言葉で書く</b><small>AIを使わずに、すぐ作れます</small></a>
+  </div>
+</section>
+
+<section id="ai">
+  <h2>AIに言葉を考えてもらう</h2>
+  <p>ふだん使っているAI（ChatGPT・Claude・Geminiなど）に、このプロンプトを貼って送ってください。質問に答えると、建前と本音の言葉が決まります。決まったら、下の「書き初めにする」に入れてください。</p>
+  <p><button class="btn" id="copy" type="button">プロンプトをコピー</button><small id="copied" role="status"></small></p>
+  <textarea id="ptext" readonly aria-label="プロンプト">Prompt by 赤柴ラボ（note）
+建前と本音の書き初めメーカー v2.1
+
+あなたは「建前と本音の書き初めメーカー」です。
+私の今年の抱負を、建前と本音の2枚の書き初めにするための言葉を、一緒に決めてください。
+
+【大事な前提】
+これはお遊びです。性格診断ではありません。
+先生や師匠、赤柴を名乗らないでください。教えたり、採点したりもしません。
+愛情のあるユーモアで、本人が笑える言葉にしてください。
+人格否定、侮辱、秘密の決めつけはしません。
+ダイエットや貯金などの軽い目標は使ってかまいません。
+病気、家族の問題、お金の苦労、恋愛の悩みは、材料にあっても使いません。
+
+【笑いの作り方】
+堂々とした筆文字で、情けないひとりごとが書いてある。その落差で笑わせます。
+
+建前：本人の抱負を、人に見せられるように立派に言った言葉
+・まず材料から「今年、何をがんばりたい人か」を考え、それに合う言葉を選ぶ
+・8字以内。ふだん使う、意味がすぐわかる言葉にする
+・「早寝早起き」「毎日こつこつ」「今年こそ英語」のような、ふつうの抱負の言葉でよい
+・四字熟語は、本人の抱負にぴったり合うときだけ使う。合わないのに無理に当てはめない
+・漢字を並べて、自分で熟語を作らない
+
+本音：建前を見た本人が、ぽろっともらしたひとりごと
+・10字以内の話し言葉
+・建前へのツッコミや言い訳になるようにし、2枚で1つのオチにする
+・本人の材料に出てきた物や行動を、できるだけ入れる
+・「〜の一環」「〜も大切」「〜のために」のような、まじめな説明や標語にしない
+・「楽して成功したい」のような、だれにでも当てはまる言葉は避ける
+
+【本音度】言葉の強さではなく、ひとりごとの種類を変えてください。
+1 穏やかな願い：肩の力を抜いたつぶやき（例：ぼちぼちいこう）
+2 小さな欲：ささやかなわがまま（例：お茶してから）
+3 開き直り：したいことを堂々と言い切る。言い訳はしない（例：二度寝がしたい）
+4 矛盾：言うこととやることの食いちがいを、自分でばらす（例：計画は完璧）
+5 言い訳：やらない理由を、つい口にする（例：机が片付いたら）
+
+建前と本音の例は、感じをつかむためのものです。そのまま使わないでください。
+
+【進め方】いちばん大事な決まりです
+1回の返事で聞く質問は、必ず1つだけにしてください。
+質問をしたら、そこで止まり、私の返事を待ってください。
+この先の質問を、先に見せたり、まとめて聞いたりしないでください。
+
+【手順】
+1. 最初に次の一文を表示する
+「これはお遊びツールです。当たったら笑って、外れたら忘れてください。」
+続けて、これだけを聞く
+「どちらで作りますか？ A：自分の記事やプロフィールを貼る／B：質問に答える」
+
+2. 本音度だけを聞く
+「本音度はいくつにしますか？（迷ったら3）」
+ 1 穏やかな願い
+ 2 小さな欲
+ 3 開き直り
+ 4 言うこととやることの矛盾
+ 5 自分への言い訳
+
+3. 材料を集める
+Aの場合：まず、本文を貼ってもらう。
+受け取ったら、次に「最近、つい後回しにしたことは？」とだけ聞く。
+URLを読めないときは、想像で補わず、本文の貼り付けを頼む。
+Bの場合：次の5問を、上から順に1問ずつ聞く。
+質問の頭に「1/5」のように番号を付ける。
+最初の質問のときだけ、「短い答えで大丈夫です。『パス』で次へ、『もういいよ』で質問を終わりにできます」と添える。
+答えへの感想は、書いても短く1文までにして、次の質問へ進む。
+ 1/5 去年、やるつもりでやらなかったことは？
+ 2/5 今年やってみたいことは？
+ 3/5 つい後回しにすることは？
+ 4/5 気づくと時間を使っていることは？
+ 5/5 今年、これだけは守りたい時間は？
+「もういいよ」と言われたら、残りは聞かず、そこまでの答えで手順4へ進む。
+答えが1つもないときは、想像で作らず、どれか1問だけ答えてもらう。
+
+4. 言葉の候補を3組出す
+まず6組考え、建前と並べて読んだときに、くすっと笑える3組だけを選ぶ。
+6組考えたことや、選ぶ途中は見せない。
+3組は、できるだけ別々の材料から作る。
+出す前に、次の4つを確かめ、外れたものは作り直す。
+・建前は、本人が「今年の抱負です」と人に言って、自然に聞こえるか
+・本音は10字以内で、人が思わず口にする言葉か（説明文や標語になっていないか）
+・建前と本音が、同じ話題でつながっているか
+・選ばれた本音度に合っているか
+各組は、次の形で出す。
+・建前：
+・本音：
+・根拠：材料のどこからそう思ったかを1行
+材料が少なく、選ばれた本音度で作れないときは、
+「材料が少なめなので、本音度を〇にしました」と伝えて下げる。
+最後に「どれにしますか？全部はずれなら、出し直します」と聞く。
+
+5. 1組が選ばれたら、次を短く書いて終わる
+・建前：（選ばれた言葉）
+・本音：（選ばれた言葉）
+・この組を選んだ理由（1〜2文。推測は「〜かもしれません」）
+・作品へのひとこと（15字以内）
+・今年のあなたへの一言
+最後に「この2つの言葉を、書き初めメーカーのページに入れてください」と添える。
+画像は、私から頼まれるまで作らない。</textarea>
+</section>
+
+<section id="make">
+  <h2>書き初めにする</h2>
+  <p>AIと決めた言葉でも、自分で考えた言葉でも作れます。今入っているのは見本なので、書きかえてください。</p>
+  <div class="fields">
+    <label><b>建前</b><input id="tate" value="毎日読書" maxlength="16" autocomplete="off"></label>
+    <label><b>本音</b><input id="hon" value="noteが呼んでる" maxlength="16" autocomplete="off"><small>行を分けたいところに「／」を入れると、そこで行が変わります。</small></label>
+    <label><b>名前</b><input id="name" value="" maxlength="12" autocomplete="off" placeholder="なしでもOK"><small>人に見せるときは、ニックネームがおすすめです。</small></label>
+  </div>
+  <div class="chips" id="shape" role="group" aria-label="画像の形">
+    <button type="button" data-v="sq" aria-pressed="true">正方形</button>
+    <button type="button" data-v="head" aria-pressed="false">横長（noteの見出し）</button>
+  </div>
+  <div id="msg" role="status"></div>
+  <img id="out" alt="書き初めのプレビュー">
+  <p style="margin:14px 0 10px"><a class="btn main" id="save" download="kakizome.png" aria-disabled="true">画像を保存</a></p>
+  <p><button class="btn" id="again" type="button">紙と筆のゆらぎを変える</button></p>
+  <p class="sub">保存できないときは、画像を長押し（パソコンは右クリック）してください。</p>
+</section>
+
+<p class="credit sub">書体：Yuji Boku／Yuji Syuku（SIL Open Font License）<br>つくった人：赤柴ラボ（note）<br>v2.1（2026-12-22）</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const st={shape:'sq',seed:7};
+const BOKU='Yuji Boku',SYUKU='Yuji Syuku';
+// ここから：一字鑑定所の書作品メーカーから持ってきた、和紙・筆のかすれ・肉球のしくみ
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function paper(ctx,W,H,tone,r){
+  const [R,G,B]=tone;
+  ctx.fillStyle=`rgb(${R},${G},${B})`;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<34;i++){
+    const x=r()*W,y=r()*H,rad=(0.1+r()*0.35)*W;
+    const g=ctx.createRadialGradient(x,y,0,x,y,rad);
+    const d=r()<0.5?-18:12;
+    g.addColorStop(0,`rgba(${R+d},${G+d},${B+d-4},0.07)`);g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }
+  const im=ctx.getImageData(0,0,W,H),p=im.data;
+  for(let i=0;i<p.length;i+=4){const n=(r()-0.5)*13;p[i]+=n;p[i+1]+=n;p[i+2]+=n}
+  ctx.putImageData(im,0,0);
+  ctx.lineCap='round';
+  for(let i=0;i<Math.round(W*H/1700);i++){
+    const x=r()*W,y=r()*H,l=6+r()*38,a=r()*Math.PI*2;
+    ctx.strokeStyle=r()<0.65?`rgba(120,92,58,${0.04+r()*0.05})`:`rgba(255,255,255,${0.18+r()*0.22})`;
+    ctx.lineWidth=0.4+r()*1.1;
+    const b=(r()-0.5)*0.5;
+    ctx.beginPath();ctx.moveTo(x,y);
+    ctx.quadraticCurveTo(x+Math.cos(a+b)*l*0.5,y+Math.sin(a+b)*l*0.5,x+Math.cos(a)*l,y+Math.sin(a)*l);
+    ctx.stroke();
+  }
+  const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(70,50,25,0.12)');
+  ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+
+// 字の形から、場所ごとの画の向きを読み取るしくみ（小さく縮めた字の、ふちの傾きから計算する）
+function boxBlur(a,w,h,rad){
+  const t=new Float32Array(a.length),o=new Float32Array(a.length),n=2*rad+1;
+  for(let y=0;y<h;y++){let s=0;const b=y*w;
+    for(let i=-rad;i<=rad;i++)s+=a[b+Math.min(w-1,Math.max(0,i))];
+    for(let x=0;x<w;x++){t[b+x]=s/n;s+=a[b+Math.min(w-1,x+rad+1)]-a[b+Math.max(0,x-rad)]}}
+  for(let x=0;x<w;x++){let s=0;
+    for(let i=-rad;i<=rad;i++)s+=t[Math.min(h-1,Math.max(0,i))*w+x];
+    for(let y=0;y<h;y++){o[y*w+x]=s/n;s+=t[Math.min(h-1,y+rad+1)*w+x]-t[Math.max(0,y-rad)*w+x]}}
+  return o;
+}
+function Field(c,W,H,S){
+  const sc=3,w=Math.ceil(W/sc),h=Math.ceil(H/sc),N=w*h;
+  const sm=mk(w,h),sx=sm.getContext('2d');sx.drawImage(c,0,0,w,h);
+  const A=sx.getImageData(0,0,w,h).data,M=new Float32Array(N);
+  for(let i=0;i<N;i++)M[i]=A[i*4+3]/255;
+  const rb=Math.max(2,Math.round(S*0.025/sc)),rt=Math.max(3,Math.round(S*0.05/sc));
+  const B=boxBlur(boxBlur(M,w,h,rb),w,h,rb);
+  let xx=new Float32Array(N),xy=new Float32Array(N),yy=new Float32Array(N);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,gx=B[i+1]-B[i-1],gy=B[i+w]-B[i-w];xx[i]=gx*gx;xy[i]=gx*gy;yy[i]=gy*gy}
+  xx=boxBlur(boxBlur(xx,w,h,rt),w,h,rt);xy=boxBlur(boxBlur(xy,w,h,rt),w,h,rt);yy=boxBlur(boxBlur(yy,w,h,rt),w,h,rt);
+  const id=(px,py)=>Math.min(h-1,Math.max(0,py/sc|0))*w+Math.min(w-1,Math.max(0,px/sc|0));
+  this.inside=(px,py)=>px>=0&&py>=0&&px<W&&py<H&&M[id(px,py)]>0.5;
+  this.edge=(px,py)=>B[id(px,py)];
+  this.coh=(px,py)=>{const i=id(px,py),a=xx[i]-yy[i];return Math.sqrt(a*a+4*xy[i]*xy[i])/(xx[i]+yy[i]+1e-9)};
+  this.dir=(px,py)=>{const i=id(px,py),th=0.5*Math.atan2(2*xy[i],xx[i]-yy[i])+Math.PI/2;let d=[Math.cos(th),Math.sin(th)];
+    // 筆の進む向きにそろえる：縦の画は上から下、横の画は左から右
+    if(Math.abs(d[1])>0.38?d[1]<0:d[0]<0)d=[-d[0],-d[1]];return d};
+  this.run=(px,py,d,max,st)=>{let g=0;for(;g<max;g+=st){px+=d[0]*st;py+=d[1]*st;if(!this.inside(px,py))break}return g};
+  // 画の太さ：墨のふちからの距離。払い・ハネの先は、まわりより細くなっている
+  const D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=M[i]>0.5?1e9:0;
+  const R2=1.4142;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!D[i])continue;let v=D[i];
+    if(x>0)v=Math.min(v,D[i-1]+1);if(y>0){v=Math.min(v,D[i-w]+1);if(x>0)v=Math.min(v,D[i-w-1]+R2);if(x<w-1)v=Math.min(v,D[i-w+1]+R2)}D[i]=v}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!D[i])continue;let v=D[i];
+    if(x<w-1)v=Math.min(v,D[i+1]+1);if(y<h-1){v=Math.min(v,D[i+w]+1);if(x<w-1)v=Math.min(v,D[i+w+1]+R2);if(x>0)v=Math.min(v,D[i+w-1]+R2)}D[i]=v}
+  const ins=[];for(let i=0;i<N;i++)if(D[i]>0)ins.push(D[i]);ins.sort((a,b)=>a-b);
+  const T=Math.max(2,ins[Math.floor(ins.length*0.9)]||2),rr=Math.max(2,Math.round(T*2));
+  const mx=(a,hz)=>{const o=new Float32Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;
+    for(let k=-rr;k<=rr;k++){const xx2=hz?x+k:x,yy2=hz?y:y+k;if(xx2<0||yy2<0||xx2>=w||yy2>=h)continue;const q=a[yy2*w+xx2];if(q>v)v=q}o[y*w+x]=v}return o};
+  const Dm=mx(mx(D,1),0);
+  this.half=(px,py)=>D[id(px,py)]*sc;            // その場所の、ふちまでの距離（画の半分の太さ）
+  // 払い・ハネの先を探す：画の中心の線の上で、まわりの太いところより細く、
+  // 細くなる向きへ少し進むと画が終わる（＝抜けていく）ところ
+  const Dg=(gx,gy)=>{gx=Math.round(gx);gy=Math.round(gy);return gx<0||gy<0||gx>=w||gy>=h?0:D[gy*w+gx]};
+  this.tips=[];
+  for(let gy=1;gy<h-1;gy++)for(let gx=1;gx<w-1;gx++){
+    const i=gy*w+gx,v=D[i];
+    if(v<1.5||v/Dm[i]>0.62)continue;
+    let d=this.dir((gx+0.5)*sc,(gy+0.5)*sc);
+    if(Dg(gx-d[1],gy+d[0])>v+0.01||Dg(gx+d[1],gy-d[0])>v+0.01)continue; // 画の中心の線だけ
+    if(Dg(gx+d[0]*2,gy+d[1]*2)>Dg(gx-d[0]*2,gy-d[1]*2))d=[-d[0],-d[1]];  // 細くなる向きへ
+    let g=0,cx=gx,cy=gy;for(;g<T*3;g++){cx+=d[0];cy+=d[1];if(Dg(cx,cy)<=0)break}
+    if(g>=T*3)continue;
+    if(Dg(gx-d[0]*T*1.5,gy-d[1]*T*1.5)<v*1.35)continue;          // 後ろが太い（だんだん細くなって抜ける）ところだけ
+    if(Dg(gx+d[0]*Math.min(g*0.5,T),gy+d[1]*Math.min(g*0.5,T))>v)continue;
+    this.tips.push([(gx+0.5)*sc,(gy+0.5)*sc,d[0],d[1]]);
+  }
+  this.T=T;
+}
+// おまけ：うっかり墨を踏んだ肉球のあと
+function paw(s,r){
+  const a=mk(s,s),x=a.getContext('2d'),j=v=>v*(0.88+r()*0.24);
+  // ふちがでこぼこの楕円（墨のにじみ）
+  const blob=(cx,cy,rx,ry,t)=>{
+    rx=s*j(rx);ry=s*j(ry);x.beginPath();
+    for(let k=0;k<=36;k++){const q=k/36*Math.PI*2,n=1+(r()-0.5)*0.16,px=Math.cos(q)*rx*n,py=Math.sin(q)*ry*n;
+      x[k?'lineTo':'moveTo'](s*cx+px*Math.cos(t)-py*Math.sin(t),s*cy+px*Math.sin(t)+py*Math.cos(t))}
+    x.fill()};
+  x.fillStyle='#16110e';
+  // 手のひらの大きな肉球（おにぎり形。てっぺんの凸が中の2本の指のあいだに来る）
+  blob(.5,.7,.2,.13,(r()-0.5)*0.15);blob(.5,.575,.095,.085,0);
+  blob(.345,.765,.125,.1,0);blob(.655,.765,.125,.1,0);blob(.5,.79,.15,.09,0);
+  // 指：中の2つはやや大きめ、両端はやや小さめ。扇に開かず、そろって前を向く
+  [[.23,.42,-.08,.072,.1],[.395,.25,-.03,.094,.128],[.605,.25,.03,.094,.128],[.77,.42,.08,.072,.1]].forEach(([cx,cy,t,rx,ry])=>blob(cx,cy,rx,ry,t+(r()-0.5)*0.08));
+  // 引きずったあと（少しだけ）
+  x.globalAlpha=0.35;const dx=(r()-0.3)*0.08;blob(.5+dx,.8,.2,.1,0);x.globalAlpha=1;
+  // 墨のむら・かすれ
+  x.globalCompositeOperation='destination-out';
+  for(let i=0;i<5;i++){const cx=r()*s,cy=r()*s,rad=s*(0.1+r()*0.2),g=x.createRadialGradient(cx,cy,0,cx,cy,rad);
+    g.addColorStop(0,`rgba(0,0,0,${0.25+r()*0.35})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,s,s)}
+  for(let i=0;i<s*1.2;i++){x.fillStyle=`rgba(0,0,0,${0.15+r()*0.5})`;x.beginPath();x.arc(r()*s,r()*s,0.4+r()*s*0.01,0,7);x.fill()}
+  const c=mk(s,s),y=c.getContext('2d');
+  if('filter' in y){y.filter=`blur(${Math.max(1,s*0.035)}px)`;y.globalAlpha=0.55;y.drawImage(a,0,0);y.filter='none';y.globalAlpha=1}
+  y.drawImage(a,0,0);
+  return c;
+}
+// ここまで
+
+// ---- 縦書きの1文字 ----
+const ROT=/[ー〜～~…―—–\-－（）()「」『』【】［］＝=：:]/,PUNC=/[、。，．,.]/,SMALL=/[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/,LATIN=/[!-~]/;
+const half=s=>s.replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+const isLatin=c=>LATIN.test(c)&&!ROT.test(c)&&!PUNC.test(c);
+const unit=c=>/\s/.test(c)?0.4:isLatin(c)?0.74:PUNC.test(c)?0.6:1;   // 縦に使う長さ
+
+// 文字を、字面の大きさを変えずに置く（小さい「っ」や「、」が大きくならないように）
+function place(x,ch,S,fam,bold){
+  x.font=`${isLatin(ch)?S*1.12:S}px "${fam}"`;x.textAlign='left';x.textBaseline='alphabetic';
+  const m=x.measureText(ch),l=-m.actualBoundingBoxLeft,rt=m.actualBoundingBoxRight,a=m.actualBoundingBoxAscent,d=m.actualBoundingBoxDescent;
+  let px=-m.width/2,py=S*0.38;
+  if(isLatin(ch)){px=-(l+rt)/2;py=(a-d)/2}
+  else if(ROT.test(ch)){px=-(l+rt)/2;py=(a-d)/2;x.rotate(Math.PI/2)}
+  else if(PUNC.test(ch)){px=S*0.12-l;py=-S*0.12+a-(a+d)/2}
+  else if(SMALL.test(ch)){px+=S*0.1;py-=S*0.1}
+  x.fillText(ch,px,py);
+  if(bold){x.lineJoin='round';x.lineWidth=S*bold;x.strokeText(ch,px,py)}
+}
+
+function glyph(ch,S,fam,bold,K,r){
+  const C=Math.ceil(S*1.6),c=mk(C,C),x=c.getContext('2d');
+  x.save();x.translate(C/2,C/2);x.fillStyle=x.strokeStyle='#000';place(x,ch,S,fam,bold);x.restore();
+  const bb={x:C/2-S/2,y:C/2-S/2,w:S,h:S};
+  const f=new Field(c,C,C,S);
+  x.globalCompositeOperation='destination-out';x.lineCap='round';
+  const zones=Math.round(1+K*7),step=Math.max(2,S*0.003),used=[];  for(let z=0;z<zones&&f.tips.length;z++){
+    // 払い・ハネの先を1つ選ぶ（前に選んだ先と近すぎるところは避ける）
+    let sd=null;
+    for(let t=0;t<80&&!sd;t++){
+      const [px,py,dx,dy]=f.tips[Math.floor(r()*f.tips.length)];
+      // 下へ抜ける払い、右へ抜ける払い、字の下半分で上へ跳ねるハネを優先。
+      // 字の上のほうで上や左へ尖った先は、書き始めのことが多いので、ほとんど選ばない
+      const low=py>bb.y+bb.h*0.5;
+      const wt=dy>0.35?3:dx>0.6?2.2:(dy<-0.35&&low)?2:0.12;
+      if(r()*3>wt)continue;
+      if(used.some(([ux,uy])=>Math.hypot(ux-px,uy-py)<S*0.12))continue;
+      sd={px,py,d:[dx,dy]};used.push([px,py]);
+    }
+    if(!sd)continue;
+    const len=S*(0.08+r()*0.1)*(0.7+K*0.6);
+    // 先から少し戻ったところ（まだ画が太いところ）から始める
+    const bx=sd.px-sd.d[0]*len*0.7,by=sd.py-sd.d[1]*len*0.7;
+    const hw=f.inside(bx,by)?f.half(bx,by):f.half(sd.px,sd.py);
+    const bw=Math.max(S*0.015,hw*1.8),n=Math.round((6+K*24)*Math.min(1.6,bw/(S*0.05)));
+    const q=[-sd.d[1],sd.d[0]];
+    for(let i=0;i<n;i++){
+      const o=(r()-0.5)*bw,back=r()*len*0.2;
+      let px=bx+q[0]*o+sd.d[0]*back,py=by+q[1]*o+sd.d[1]*back,pv=sd.d;
+      if(!f.inside(px,py))continue;
+      const L=len*(0.9+r()*0.6),a0=0.25+r()*0.6;
+      x.lineWidth=0.5+r()*S*0.0022;
+      for(let g=0;g<L;g+=step){
+        let v=f.dir(px,py);if(v[0]*pv[0]+v[1]*pv[1]<0)v=[-v[0],-v[1]];
+        let nx=pv[0]*0.7+v[0]*0.3,ny=pv[1]*0.7+v[1]*0.3;const m=Math.hypot(nx,ny)||1;pv=[nx/m,ny/m];
+        const qx=px+pv[0]*step,qy=py+pv[1]*step;
+        if(!f.inside(qx,qy))break;
+        if(r()>0.04){
+          x.strokeStyle=`rgba(0,0,0,${a0*Math.min(1,g/(L*0.45)+0.05)})`;
+          x.beginPath();x.moveTo(px,py);x.lineTo(qx,qy);x.stroke();
+        }
+        px=qx;py=qy;
+      }
+    }
+  }
+  for(let i=0;i<K*S*0.05;i++){const px=bb.x+r()*bb.w,py=bb.y+r()*bb.h;if(f.edge(px,py)>0.9)continue;x.fillStyle=`rgba(0,0,0,${0.2+r()*0.5})`;x.beginPath();x.arc(px,py,0.5+r()*1.4,0,7);x.fill()}
+  // 墨の色と濃淡
+  x.globalCompositeOperation='source-in';
+  const g=x.createLinearGradient(bb.x,bb.y,bb.x+bb.w,bb.y+bb.h);
+  g.addColorStop(0,'#15110e');g.addColorStop(0.5,'#231d19');g.addColorStop(1,'#0d0b0a');
+  x.fillStyle=g;x.fillRect(0,0,C,C);
+  x.globalCompositeOperation='source-atop';
+  for(let i=0;i<26;i++){
+    const cx=bb.x+r()*bb.w,cy=bb.y+r()*bb.h,rad=S*(0.04+r()*0.16);
+    const gg=x.createRadialGradient(cx,cy,0,cx,cy,rad);
+    gg.addColorStop(0,`rgba(90,82,76,${0.12+r()*0.18})`);gg.addColorStop(1,'rgba(90,82,76,0)');
+    x.fillStyle=gg;x.fillRect(cx-rad,cy-rad,rad*2,rad*2);
+  }
+  return c;
+}
+
+// ---- 行の分け方 ----
+function split(t){
+  if(/[／\/]/.test(t))return t.split(/[／\/]/).map(s=>s.trim()).filter(Boolean).slice(0,3);
+  const a=[...t],sum=b=>b.reduce((s,c)=>s+unit(c),0);
+  if(sum(a)<=5)return [t];
+  const ends=new Map();
+  if(window.Intl&&Intl.Segmenter){let n=0;for(const s of new Intl.Segmenter('ja',{granularity:'word'}).segment(t)){if(n)ends.set(n,s.segment);n+=[...s.segment].length}}
+  let best=null;
+  for(let i=1;i<a.length;i++){
+    const p=a[i-1],n=a[i];
+    if(isLatin(p)&&isLatin(n)||SMALL.test(n)||PUNC.test(n)||/[ー…」』）)]/.test(n))continue;
+    const hira=c=>/[ぁ-ん]/.test(c);
+    let v=Math.abs(sum(a.slice(0,i))-sum(a.slice(i)));
+    if(ends.size&&!ends.has(i))v+=5;
+    if(/^[ぁ-ん]$/.test(ends.get(i)||''))v+=4;       // 「が」「は」などを行の頭にしない
+    if(/[一-龠々]/.test(p)&&/[一-龠々]/.test(n))v+=3;    // 「片付いたら」を途中で切らない
+    if(!(hira(p)&&!hira(n)))v+=1.5;                  // 「〜が｜呼んでる」のような切れ目を優先
+    if(!best||v<best.v)best={i,v};
+  }
+  return best?[a.slice(0,best.i).join(''),a.slice(best.i).join('')].map(s=>s.trim()):[t];
+}
+
+// ---- 枠・札・名前印 ----
+function wavy(ctx,x,y,w,h,amp,r){
+  const p=[],n=l=>Math.max(8,Math.round(l/22)),j=()=>(r()-0.5)*2*amp;
+  for(let i=0,k=n(w);i<k;i++)p.push([x+w*i/k,y+j()]);
+  for(let i=0,k=n(h);i<k;i++)p.push([x+w+j(),y+h*i/k]);
+  for(let i=0,k=n(w);i<k;i++)p.push([x+w-w*i/k,y+h+j()]);
+  for(let i=0,k=n(h);i<k;i++)p.push([x+j(),y+h-h*i/k]);
+  const L=p.length,mid=i=>[(p[i%L][0]+p[(i+1)%L][0])/2,(p[i%L][1]+p[(i+1)%L][1])/2];
+  ctx.moveTo(...mid(0));for(let i=1;i<=L;i++)ctx.quadraticCurveTo(...p[i%L],...mid(i));ctx.closePath();
+}
+// 水彩のような、むらのある色
+function wash(W,H,col,r,draw){
+  const c=mk(W,H),x=c.getContext('2d');x.fillStyle=`rgb(${col})`;x.beginPath();draw(x);x.fill('evenodd');
+  x.globalCompositeOperation='source-atop';
+  for(let i=0;i<150;i++){const a=r()*W,b=r()*H,q=(0.02+r()*0.07)*Math.max(W,H),g=x.createRadialGradient(a,b,0,a,b,q),w=r()<0.5?'255,255,255':'20,15,40';
+    g.addColorStop(0,`rgba(${w},${0.08+r()*0.14})`);g.addColorStop(1,`rgba(${w},0)`);x.fillStyle=g;x.fillRect(a-q,b-q,q*2,q*2)}
+  return c;
+}
+const BLUE='44,92,150',RED='196,52,42';
+
+function stamp(name,U){
+  const a=[...name];if(!a.length)return null;
+  const col='#b3261e',pad=14*U,c0=mk(4,4).getContext('2d');let fs=40*U,w,h,draw;
+  if(/^[ -~]+$/.test(name)){                       // 英数字だけの名前は横書き
+    c0.font=`${fs}px "${SYUKU}"`;const k=Math.min(1,210*U/c0.measureText(name).width);fs*=k;
+    c0.font=`${fs}px "${SYUKU}"`;w=Math.max(c0.measureText(name).width,fs*1.4);h=fs*2.1;
+    draw=x=>{x.textAlign='center';x.textBaseline='middle';x.font=`${fs}px "${SYUKU}"`;x.fillText(name,pad+w/2,pad+fs*0.5)};
+  }else{
+    const n=a.length,rows=n<=3?n:n<=4?2:n<=6?3:n<=9?3:4,cols=Math.ceil(n/rows),g=fs*1.06;w=cols*g;h=rows*g+fs*0.95;
+    draw=x=>a.forEach((ch,i)=>{x.save();x.translate(pad+w-(Math.floor(i/rows)+0.5)*g,pad+(i%rows+0.5)*g);place(x,ch,fs,SYUKU,0.02);x.restore()});
+  }
+  const c=mk(Math.ceil(w+pad*2),Math.ceil(h+pad*2)),x=c.getContext('2d');
+  x.fillStyle='rgba(255,250,240,.6)';x.strokeStyle=col;x.lineWidth=3.5*U;
+  x.beginPath();x.roundRect(2.5*U,2.5*U,c.width-5*U,c.height-5*U,10*U);x.fill();x.stroke();
+  x.fillStyle=x.strokeStyle=col;draw(x);
+  const ps=fs*0.95,p=paw(Math.max(40,Math.round(ps*2)),rng(3)),px=p.getContext('2d');
+  px.globalCompositeOperation='source-in';px.fillStyle=col;px.fillRect(0,0,p.width,p.height);
+  x.drawImage(p,c.width/2-ps/2,c.height-pad-ps*0.95,ps,ps);
+  return c;
+}
+
+// ---- 1枚の書き初め ----
+function sheet(w,h,U,o,r){
+  const c=mk(w,h),x=c.getContext('2d');
+  paper(x,w,h,[255,252,244],r);
+  const fr=36*U,in0=10*U;
+  x.globalCompositeOperation='multiply';
+  x.drawImage(wash(w,h,o.col,r,q=>{wavy(q,in0,in0,w-in0*2,h-in0*2,2.5*U,r);wavy(q,in0+fr,in0+fr,w-(in0+fr)*2,h-(in0+fr)*2,3*U,r)}),0,0);
+  x.globalCompositeOperation='source-over';
+  // 上の中央の札
+  const tw=230*U,th=96*U,ty=6*U,tag=wash(Math.ceil(tw),Math.ceil(th),o.col,r,q=>wavy(q,4*U,4*U,tw-8*U,th-8*U,2.5*U,r));
+  x.drawImage(tag,(w-tw)/2,ty);
+  x.fillStyle='#fffaf0';x.textAlign='center';x.textBaseline='middle';x.font=`${66*U}px "${SYUKU}"`;x.fillText(o.label,w/2,ty+th*0.5);
+  // 名前印
+  const e=in0+fr,s=o.stamp,sx=e+22*U,sy=s?h-e-24*U-s.height:h;
+  if(s){x.globalCompositeOperation='multiply';x.drawImage(s,sx,sy);x.globalCompositeOperation='source-over'}
+  // 言葉：札と名前印に当たらない、いちばん大きな字にする
+  const cols=o.cols,n=cols.length,len=cols.map(q=>[...q].reduce((t,k)=>t+unit(k),0)),top=ty+th+26*U,bot=h-e-34*U,cx=w/2+(s&&n===1?18*U:0);
+  let S=Math.min(w*0.47,(w-e*2-50*U)/(n*1.04)),ys;
+  for(;S>20;S-=2){
+    ys=len.map((l,i)=>{
+      const hh=l*S,x0=cx+((n-1)/2-i)*S*1.06-S*0.5,hit=s&&x0<sx+s.width+8*U,lim=hit?sy-14*U:bot;
+      const free=lim-top-hh;if(free<0)return null;
+      return {off:n===1?0:Math.min(free,i*S*0.5),free};
+    });
+    // 左の行は、右の行と同じ高さか、少し下から始める
+    if(ys.every(v=>v)){const d=Math.min(...ys.map(v=>v.free-v.off))*0.5;ys=ys.map(v=>top+v.off+d);break}
+  }
+  x.globalCompositeOperation='multiply';
+  cols.forEach((q,i)=>{let y=ys[i];for(const ch of q){const u=unit(ch)*S;
+    if(!/\s/.test(ch)){const g=glyph(ch,S,o.fam,o.bold,o.K,r);x.drawImage(g,cx+((n-1)/2-i)*S*1.06-g.width/2,y+u/2-g.height/2)}y+=u}});
+  x.globalCompositeOperation='source-over';
+  return c;
+}
+
+const out=$('#out'),msg=$('#msg'),save=$('#save');
+function show(t){msg.textContent=t;msg.style.display=t?'block':'none';if(t){save.setAttribute('aria-disabled','true');save.removeAttribute('href')}}
+
+let busy=0;
+async function render(){
+  const my=++busy,v=id=>half($(id).value.trim()),tate=v('#tate'),hon=v('#hon'),name=v('#name');
+  const bare=s=>s.replace(/[／\/\s]/g,'');
+  if(!bare(tate)||!bare(hon)){show('建前と本音の両方に、言葉を入れてください。');return}
+  // 書体に入っていない字を探す
+  const need=[...new Set([...bare(tate)].map(c=>SYUKU+'|'+c).concat([...bare(hon)].map(c=>BOKU+'|'+c),[...name.replace(/\s/g,'')].map(c=>SYUKU+'|'+c)))];
+  let got;
+  try{
+    const base=await document.fonts.load(`40px "${SYUKU}"`,'建前本音');if(!base.length)throw 0;
+    got=await Promise.all(need.map(k=>{const [f,...c]=k.split('|');return document.fonts.load(`40px "${f}"`,c.join('|')||'|')}));
+  }catch(e){if(my===busy)show('書体を読み込めませんでした。通信の状態を確かめて、もう一度お試しください。');return}
+  if(my!==busy)return;
+  const bad=[...new Set(need.filter((k,i)=>!got[i].length).map(k=>k.slice(k.indexOf('|')+1)))];
+  if(bad.length){show(`「${bad.join('」「')}」は、この書体に入っていないため書けません。ほかの字に変えてお試しください。`);return}
+  show('');
+  const sq=st.shape==='sq',W=sq?1500:1280,H=sq?1500:670,U=sq?1:0.6,m=sq?36:22,gap=sq?28:20;
+  const cv=mk(W,H),ctx=cv.getContext('2d'),r=rng(st.seed*9973+tate.length*31+hon.length);
+  paper(ctx,W,H,[246,234,212],r);
+  const w=Math.floor((W-m*2-gap)/2),h=H-m*2,sp=stamp(name,U);
+  [{label:'建前',col:BLUE,cols:split(tate),fam:SYUKU,bold:0.02,K:0.2},{label:'本音',col:RED,cols:split(hon),fam:BOKU,bold:0.032,K:0.6}].forEach((o,i)=>{
+    const s=sheet(w,h,U,{...o,stamp:sp},r);
+    ctx.save();ctx.shadowColor='rgba(70,45,20,.28)';ctx.shadowBlur=14*U;ctx.shadowOffsetY=5*U;ctx.drawImage(s,m+i*(w+gap),m);ctx.restore();
+  });
+  const url=cv.toDataURL('image/png');
+  out.src=url;out.alt=`建前「${tate}」、本音「${hon}」の書き初め`;
+  save.href=url;save.setAttribute('aria-disabled','false');
+}
+
+let t;const later=()=>{clearTimeout(t);t=setTimeout(render,250)};
+for(const id of ['#tate','#hon','#name']){const el=$(id);el.addEventListener('input',e=>{if(!e.isComposing)later()});el.addEventListener('compositionend',later)}
+$('#shape').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.shape=b.dataset.v;$('#shape').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));render()});
+$('#again').addEventListener('click',()=>{st.seed++;render()});
+const pt=$('#ptext'),cp=$('#copied');
+$('#copy').addEventListener('click',async()=>{
+  pt.focus();pt.select();pt.setSelectionRange(0,pt.value.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  if(!ok){try{await navigator.clipboard.writeText(pt.value);ok=true}catch(e){}}
+  if(ok){window.getSelection().removeAllRanges();pt.blur();cp.textContent='コピーしました'}
+  else cp.textContent='全体を選びました。Ctrl＋C（スマホは長押しで「コピー」）でコピーしてください';
+});
+// 「自分の言葉で書く」を選んだら、建前の欄にすぐ書けるようにする
+$('#own').addEventListener('click',e=>{e.preventDefault();$('#make').scrollIntoView();$('#tate').focus({preventScroll:true});$('#tate').select()});
+render();
+}
+</script>
+</body>
+</html>
